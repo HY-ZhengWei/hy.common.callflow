@@ -62,7 +62,8 @@ public class JU_CFlow048 extends JUBase
         XJava.putObject("XProgram" ,new Program());
         
         // 获取编排中的首个元素
-        NodeConfig         v_Node     = (NodeConfig) XJava.getObject("XNode_CF048_Map_A");
+        NodeConfig          v_Node    = (NodeConfig) XJava.getObject("XNode_CF048_Map_A");
+        // NestingConfig    v_Nesting = (NestingConfig) XJava.getObject("XNode_CF048_Map_Nesting");
         Map<String ,Object> v_Context = new HashMap<String ,Object>();
         
         // 执行前的静态检查（关键属性未变时，check方法内部为快速检查）

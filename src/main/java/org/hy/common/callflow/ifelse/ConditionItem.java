@@ -181,6 +181,12 @@ public class ConditionItem implements IfElse ,XJavaID
                 {
                     return ((Boolean) v_ValueA) ? 1 : -1;
                 }
+                /*
+                else if ( String.class.equals(v_ValueA.getClass()) )
+                {
+                    return Help.isNull(v_ValueA.toString()) ? 1 : -1;
+                }
+                */
                 else
                 {
                     return -1;
@@ -197,6 +203,12 @@ public class ConditionItem implements IfElse ,XJavaID
                 {
                     return (!(Boolean) v_ValueA) ? 1 : -1;
                 }
+                /*
+                else if ( String.class.equals(v_ValueA.getClass()) )
+                {
+                    return !Help.isNull(v_ValueA.toString()) ? 1 : -1;
+                }
+                */
                 else
                 {
                     return 1;

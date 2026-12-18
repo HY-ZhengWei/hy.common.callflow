@@ -597,6 +597,10 @@ public class UnzipConfig extends NodeConfig implements NodeConfigBase
             {
                 v_Clone.callParams.add((NodeParam) v_NodeParam.cloneMyOnly());
             }
+            
+            v_Clone.file     = v_Clone.callParams.get(0);
+            v_Clone.dir      = v_Clone.callParams.get(1);
+            v_Clone.password = v_Clone.callParams.get(2);
         }
         
         return v_Clone;
@@ -642,6 +646,10 @@ public class UnzipConfig extends NodeConfig implements NodeConfigBase
             {
                 v_Clone.callParams.add((NodeParam) v_NodeParam.cloneMyOnly());
             }
+            
+            v_Clone.file     = v_Clone.callParams.get(0);
+            v_Clone.dir      = v_Clone.callParams.get(1);
+            v_Clone.password = v_Clone.callParams.get(2);
         }
     }
     

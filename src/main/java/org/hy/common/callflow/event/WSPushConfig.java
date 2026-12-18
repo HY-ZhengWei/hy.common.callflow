@@ -882,6 +882,8 @@ public class WSPushConfig extends NodeConfig implements NodeConfigBase
             {
                 v_Clone.callParams.add((NodeParam) v_NodeParam.cloneMyOnly());
             }
+            
+            v_Clone.nameParam = v_Clone.callParams.get(0);
         }
         
         return v_Clone;
@@ -935,6 +937,8 @@ public class WSPushConfig extends NodeConfig implements NodeConfigBase
                 v_NodeParam.clone(v_CloneNodeParam ,i_ReplaceXID ,i_ReplaceByXID ,i_AppendXID ,io_XIDObjects);
                 v_Clone.callParams.add(v_CloneNodeParam);
             }
+            
+            v_Clone.nameParam = v_Clone.callParams.get(0);
         }
     }
     

@@ -181,13 +181,25 @@
                ,:RetC
                ,:RetMapA
                ,:RetMapA
+               ,:ObjectA.ObjectB
             </ids>
             <duplicateOffset>
                 {
                     "MA": 10
                 }
             </duplicateOffset>
-            <returnID>RetABC</returnID>
+            <context>
+            {
+                "ObjectA": {
+                    "ObjectB": {
+                        "OOA": 1
+                       ,"OOB": 2
+                       ,"OOC": 3
+                    }
+                }
+            }
+            </context>
+            <returnID>RetABCByMap</returnID>
             <route>
                 <succeed> 
                     <next ref="XNode_CF048_List_A" />
@@ -233,6 +245,31 @@
                 </succeed>
             </route>
         </xnode>
+        
+        
+        
+        
+        
+        <xreturn id="XNode_CF048_Map_Nesting_Return">
+            <comment>返回数据</comment>
+            <retValue>
+            {
+                "retInt": 200,
+                "retText": ":RetABCByMap.MA1 :RetABCByMap.MA11"
+            }
+            </retValue>
+        </xreturn>
+        
+        
+        <xnesting id="XNode_CF048_Map_Nesting">
+            <comment>测试嵌套后获取数据</comment>
+            <callFlowXID>:XNode_CF048_Map_A</callFlowXID>
+            <route>
+                <succeed> 
+                    <next ref="XNode_CF048_Map_Nesting_Return" />
+                </succeed>
+            </route>
+        </xnesting>
         
     </xconfig>
     

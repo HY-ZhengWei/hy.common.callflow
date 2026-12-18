@@ -11,8 +11,10 @@ import java.util.Set;
 
 import org.hy.common.Help;
 import org.hy.common.MethodReflect;
+import org.hy.common.PartitionMap;
 import org.hy.common.Return;
 import org.hy.common.StringHelp;
+import org.hy.common.TablePartitionLink;
 import org.hy.common.callflow.CallFlow;
 import org.hy.common.callflow.common.ValueHelp;
 import org.hy.common.callflow.enums.ElementType;
@@ -21,6 +23,7 @@ import org.hy.common.callflow.execute.ExecuteResult;
 import org.hy.common.callflow.file.IToXml;
 import org.hy.common.db.DBSQL;
 import org.hy.common.xml.XJSON;
+import org.hy.common.xml.log.Logger;
 
 
 
@@ -41,9 +44,14 @@ import org.hy.common.xml.XJSON;
  * @version     v1.0
  *              v2.0  2026-10-19  添加：相同变量名称，重复向Map大集合中填值时，可按多复本偏移量生成不同的变量名称添加，确保不相互覆盖。
  *                                添加：相同变量名称，指定使用第几个。如，仅使用首次出现的第一个。
+ *              v3.0  2026-12-18  添加：解释占位符时，支持面向对象，如xx.yy.zz
  */
 public class ReduceConfig extends NodeConfig implements NodeConfigBase
 {
+    
+    private static final Logger $Logger = new Logger(ReduceConfig.class ,true);
+    
+    
     
     /** 要归纳的集合变量ID。多个ID间用英文逗号分隔，将每变量ID前要用占位符:冒号。区分大小写 */
     private String               ids;
@@ -518,7 +526,37 @@ public class ReduceConfig extends NodeConfig implements NodeConfigBase
                     continue;
                 }
                 
-                Object v_Datas = i_Context.get(v_ID);
+                String [] v_IDxyz = v_ID.split("\\.");
+                Object    v_Datas = null;
+                if ( v_IDxyz.length > 1 )
+                {
+                    PartitionMap<String ,Integer> v_PlaceholdersOrg = StringHelp.parsePlaceholdersSequence(DBSQL.$Placeholder ,DBSQL.$Placeholder + v_ID ,true);
+                    if ( !Help.isNull(v_PlaceholdersOrg) )
+                    {
+                        v_PlaceholdersOrg = Help.toReverse(v_PlaceholdersOrg);
+                    }
+                    else
+                    {
+                        v_PlaceholdersOrg = new TablePartitionLink<String ,Integer>();
+                    }
+                    
+                    try
+                    {
+                        v_Datas = ValueHelp.getValueReplace(DBSQL.$Placeholder + v_ID ,v_PlaceholdersOrg ,Object.class ,null ,i_Context);
+                    }
+                    catch (Exception exce) 
+                    {
+                        $Logger.error("GET[" + DBSQL.$Placeholder + v_ID + "] error" ,exce);
+                        v_Datas = null;
+                    }
+                    v_PlaceholdersOrg.clear();
+                    v_PlaceholdersOrg = null;
+                }
+                else
+                {
+                    v_Datas = i_Context.get(v_ID);
+                }
+                
                 if ( v_Datas == null )
                 {
                     continue;
