@@ -639,6 +639,7 @@ public class ValueHelp
      * @author      ZhengWei(HY)
      * @createDate  2025-02-12
      * @version     v1.0
+     *              v2.0  2026-12-21  修正：List.0.xx的格式
      *
      * @param i_Object  顶级实例
      * @param i_YYYZZZ  方法路径
@@ -652,6 +653,10 @@ public class ValueHelp
             if ( MethodReflect.isExtendImplement(i_Object ,Map.class) )
             {
                 return MethodReflect.getMapValue((Map<String ,?>) i_Object ,i_YYYZZZ);
+            }
+            else if ( MethodReflect.isExtendImplement(i_Object ,List.class) )
+            {
+                return MethodReflect.getListValue((List<?>) i_Object ,i_YYYZZZ);
             }
             else
             {
