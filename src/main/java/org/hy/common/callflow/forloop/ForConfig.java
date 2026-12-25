@@ -56,6 +56,7 @@ import org.hy.common.xml.log.Logger;
  *              v6.0  2025-11-18  添加：编排续跑（主动重做）
  *              v7.0  2026-06-04  添加：第二次循环时，判定是否是新的集合。新集合可能是后面的节点跳出For循环后，重新开始了新的For循环。合作解决人：王力
  *              v8.0  2026-11-03  添加：快照迭代器的工作模式。此模式下允许外界在保存上下文时，不会破坏上下文中迭代器的数据。合作解决为：李浩
+ *              v9.0  2026-12-23  修正：相同编排实例中，第N次全新的循环开始时
  */
 public class ForConfig extends ExecuteElement implements Cloneable
 {
@@ -769,6 +770,27 @@ public class ForConfig extends ExecuteElement implements Cloneable
     
     
     /**
+     * 清除上下文中局部变量（仅内部使用的变量）
+     * 
+     * @author      ZhengWei(HY)
+     * @createDate  2026-12-23
+     * @version     v1.0
+     *
+     * @param io_Context     上下文类型的变量信息
+     * @param i_ListID       用于判定是否为相同集合的集合HashCode
+     * @param i_IndexID      循环下标值
+     * @param i_IteratorID   循环迭代器
+     */
+    private void cleanLocalVariable(Map<String ,Object> io_Context ,String i_ListID ,String i_IndexID ,String i_IteratorID)
+    {
+        io_Context.remove(i_ListID);
+        io_Context.remove(i_IndexID);
+        io_Context.remove(i_IteratorID);
+    }
+    
+    
+    
+    /**
      * 是否能有一个循环元素
      * 
      * @author      ZhengWei(HY)
@@ -802,6 +824,7 @@ public class ForConfig extends ExecuteElement implements Cloneable
             {
                 String v_Error = "ForConfig[" + Help.NVL(this.xid) + ":" + Help.NVL(this.comment) + "]'s end[" + this.end + "] error.";
                 $Logger.error(v_Error ,exce);
+                this.cleanLocalVariable(io_Context ,v_ListID ,v_IndexID ,v_IteratorID);
                 return v_Ret.set(false).paramStr(v_Error);
             }
             
@@ -809,6 +832,7 @@ public class ForConfig extends ExecuteElement implements Cloneable
             {
                 String v_Error = "XID[" + Help.NVL(this.xid) + ":" + Help.NVL(this.comment) + "]'s end is null.";
                 $Logger.error(new NullPointerException(v_Error));
+                this.cleanLocalVariable(io_Context ,v_ListID ,v_IndexID ,v_IteratorID);
                 return v_Ret.set(false).paramStr(v_Error);
             }
             
@@ -848,7 +872,9 @@ public class ForConfig extends ExecuteElement implements Cloneable
                     io_Context.put(v_IteratorID ,v_Iterator);
                 }
                 
-                return v_Ret.set(v_Iterator.hasNext());
+                v_Ret.set(v_Iterator.hasNext());
+                if ( !v_Ret.get() ) { this.cleanLocalVariable(io_Context ,v_ListID ,v_IndexID ,v_IteratorID); }
+                return v_Ret;
             }
             else if ( MethodReflect.isExtendImplement(v_End ,Set.class) )
             {
@@ -865,7 +891,9 @@ public class ForConfig extends ExecuteElement implements Cloneable
                     io_Context.put(v_IteratorID ,v_Iterator);
                 }
                 
-                return v_Ret.set(v_Iterator.hasNext());
+                v_Ret.set(v_Iterator.hasNext());
+                if ( !v_Ret.get() ) { this.cleanLocalVariable(io_Context ,v_ListID ,v_IndexID ,v_IteratorID); }
+                return v_Ret;
             }
             else if ( MethodReflect.isExtendImplement(v_End ,Collection.class) )
             {
@@ -882,7 +910,9 @@ public class ForConfig extends ExecuteElement implements Cloneable
                     io_Context.put(v_IteratorID ,v_Iterator);
                 }
                 
-                return v_Ret.set(v_Iterator.hasNext());
+                v_Ret.set(v_Iterator.hasNext());
+                if ( !v_Ret.get() ) { this.cleanLocalVariable(io_Context ,v_ListID ,v_IndexID ,v_IteratorID); }
+                return v_Ret;
             }
             else if ( MethodReflect.isExtendImplement(v_End ,Map.class) )
             {
@@ -899,7 +929,9 @@ public class ForConfig extends ExecuteElement implements Cloneable
                     io_Context.put(v_IteratorID ,v_Iterator);
                 }
                 
-                return v_Ret.set(v_Iterator.hasNext());
+                v_Ret.set(v_Iterator.hasNext());
+                if ( !v_Ret.get() ) { this.cleanLocalVariable(io_Context ,v_ListID ,v_IndexID ,v_IteratorID); }
+                return v_Ret;
             }
             else if ( Help.isArray(v_End) )
             {
@@ -909,12 +941,15 @@ public class ForConfig extends ExecuteElement implements Cloneable
                     v_Index = v_OldIndex + 1;
                 }
                 
-                return v_Ret.set(v_Len > v_Index);
+                v_Ret.set(v_Len > v_Index);
+                if ( !v_Ret.get() ) { this.cleanLocalVariable(io_Context ,v_ListID ,v_IndexID ,v_IteratorID); }
+                return v_Ret;
             }
             else
             {
                 String v_Error = "XID[" + Help.NVL(this.xid) + ":" + Help.NVL(this.comment) + "]'s end is not list.";
                 $Logger.error(new RuntimeException(v_Error));
+                this.cleanLocalVariable(io_Context ,v_ListID ,v_IndexID ,v_IteratorID);
                 return v_Ret.set(false).setParamStr(v_Error);
             }
         }
@@ -980,7 +1015,9 @@ public class ForConfig extends ExecuteElement implements Cloneable
                 v_Index = v_Start;
             }
             
-            return v_Ret.set(v_End >= v_Index);
+            v_Ret.set(v_End >= v_Index);
+            if ( !v_Ret.get() ) { this.cleanLocalVariable(io_Context ,v_ListID ,v_IndexID ,v_IteratorID); }
+            return v_Ret;
         }
     }
     
