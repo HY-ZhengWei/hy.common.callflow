@@ -13,6 +13,9 @@
             <comment>第三个环节，为假时的走向</comment>
             <callXID>:XProgram</callXID>
             <callMethod>method_False</callMethod>
+            <callParam>
+                <value>:CallFlowContext</value>             <!-- 系统预设的上下文内容变量名称 -->
+            </callParam>
         </xnode>
         
         
@@ -20,6 +23,9 @@
             <comment>第三个环节，为真时的走向</comment>
             <callXID>:XProgram</callXID>
             <callMethod>method_True</callMethod>
+            <callParam>
+                <value>:CallFlowContext</value>             <!-- 系统预设的上下文内容变量名称 -->
+            </callParam>
         </xnode>
         
         
@@ -27,13 +33,52 @@
             <comment>第二个环节，条件逻辑，按第一个环节的执行结果（真、假）控制编排的走向</comment>
             <logical>AND</logical>                          <!-- 判定逻辑（可以不用显式定义。默认为AND） -->
             <conditionItem>
+                <valueClass>java.lang.Integer</valueClass>
+                <valueXIDA>:L.0.k</valueXIDA>           
+                <valueXIDB>5</valueXIDB>           
+                <comparer><![CDATA[>=]]></comparer>
+                <context>
+                {
+                    "A": "第一个条件判定结果为真"
+                }
+                </context>
+            </conditionItem>
+            <conditionItem>
                 <valueClass>java.lang.Boolean</valueClass>  <!-- 定义变量类型 -->
                 <valueXIDA>:IfElse.HY</valueXIDA>           
                 <comparer>==</comparer>                     <!-- 判定比较器（可以不用显式定义。默认为==） -->
+                <context>
+                {
+                    "B": "第二个条件判定结果为真"
+                }
+                </context>
             </conditionItem>
+            <conditionItem>
+                <valueClass>java.lang.Integer</valueClass>
+                <valueXIDA>:ABC.length</valueXIDA>           
+                <valueXIDB>6</valueXIDB>           
+                <comparer><![CDATA[>=]]></comparer>
+                <context>
+                {
+                    "C": "第三个条件判定结果为真"
+                }
+                </context>
+            </conditionItem>
+            <!-- 
             <redoXID>:XCondition_CF002_1_1_Redo</redoXID>
             <waitTime>1000</waitTime>
             <counterMax>10</counterMax>
+            -->
+            <context>
+            {
+                "ABC": "12345"
+               ,"L": [
+                    {
+                        "k": 10
+                    }
+                ]
+            }
+            </context>
             <route>
                 <if>                                        <!-- 真时的路由 -->
                     <next ref="XNode_CF002_1_1_1" />

@@ -32,6 +32,7 @@ import org.hy.common.xml.log.Logger;
  * @version     v1.0
  *              v2.0  2025-08-16  添加：按导出类型生成三种XML内容
  *              v3.0  2026-07-21  修正：逻辑类型A值为NULL，B值没有配置时，日志表达式显示逻辑错误。
+ *              v4.0  2026-12-25  添加：处理与解释自定义的上下文内容（仅在判定条件结果为真时才执行）
  */
 public class ConditionItem implements IfElse ,XJavaID
 {
@@ -70,6 +71,12 @@ public class ConditionItem implements IfElse ,XJavaID
     
     /** 数值B，已解释完成的占位符（性能有优化，仅内部使用） */
     protected PartitionMap<String ,Integer> valueXIDBPlaceholders;
+    
+    /** 向上下文中赋值 */
+    protected String                        context;
+    
+    /** 向上下文中赋值，已解释完成的占位符（性能有优化，仅内部使用） */
+    protected PartitionMap<String ,Integer> contextPlaceholders;
     
     
     
@@ -243,6 +250,79 @@ public class ConditionItem implements IfElse ,XJavaID
     public int reject(Map<String ,Object> i_Context) throws Exception
     {
         return allow(i_Context) * -1;
+    }
+    
+    
+    
+    /**
+     * 获取：向上下文中赋值
+     */
+    public synchronized String getContext()
+    {
+        return context;
+    }
+
+    
+    
+    /**
+     * 设置：向上下文中赋值
+     * 
+     * @param i_Context 向上下文中赋值
+     */
+    public synchronized void setContext(String i_Context)
+    {
+        PartitionMap<String ,Integer> v_PlaceholdersOrg = null;
+        if ( !Help.isNull(i_Context) )
+        {
+            v_PlaceholdersOrg = StringHelp.parsePlaceholdersSequence(DBSQL.$Placeholder ,i_Context ,true);
+        }
+        
+        if ( !Help.isNull(v_PlaceholdersOrg) )
+        {
+            this.contextPlaceholders = Help.toReverse(v_PlaceholdersOrg);
+            v_PlaceholdersOrg.clear();
+            v_PlaceholdersOrg = null;
+        }
+        else
+        {
+            this.contextPlaceholders = new TablePartitionLink<String ,Integer>();
+        }
+        this.context = i_Context;
+    }
+    
+    
+    
+    /**
+     * 处理与解释自定义的上下文内容（仅在判定条件结果为真时才执行）
+     * 
+     * @author      ZhengWei(HY)
+     * @createDate  2026-12-25
+     * @version     v1.0
+     *
+     * @param io_Context  上下文类型的变量信息
+     * @param io_Result   编排结果
+     * @return            是否处理与解释成功
+     */
+    @SuppressWarnings("unchecked")
+    public Exception handleContextByTrue(Map<String ,Object> io_Context)
+    {
+        if ( !Help.isNull(this.context) )
+        {
+            try
+            {
+                String v_Context = (String) ValueHelp.getValueReplace(this.context ,this.contextPlaceholders ,String.class ,"" ,io_Context);
+                Map<String ,Object> v_ContextMap = (Map<String ,Object>) ValueHelp.getValue(v_Context ,Map.class ,null ,io_Context);
+                io_Context.putAll(v_ContextMap);
+                v_ContextMap.clear();
+                v_ContextMap = null;
+            }
+            catch (Exception exce)
+            {
+                return exce;
+            }
+        }
+        
+        return null;
     }
     
     
@@ -519,6 +599,10 @@ public class ConditionItem implements IfElse ,XJavaID
         if ( !Help.isNull(this.comment) )
         {
             v_Xml.append(v_NewSpace).append(IToXml.toValue("comment" ,this.comment));
+        }
+        if ( !Help.isNull(this.context) )
+        {
+            v_Xml.append(v_NewSpace).append(IToXml.toValue("context" ,this.context ,v_NewSpace));
         }
         if ( this.valueClass != null )
         {

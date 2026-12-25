@@ -68,6 +68,7 @@ import org.hy.common.xml.log.Logger;
  *              v5.0  2025-11-06  添加：三合一的重做编排元素XID、重做时的等待时长、重做时的计数器最大值。建议人：王雨墨、王可
  *              v6.0  2025-11-18  添加：编排续跑
  *              v6.1  2025-12-30  修正：条件项中是多个复合条件时，生成xml节点错误：发现人：邹昕翰
+ *              v7.0  2026-12-25  添加：处理与解释自定义的上下文内容（仅在判定条件结果为真时才执行）
  */
 public class ConditionConfig extends ExecuteElement implements IfElse ,Cloneable
 {
@@ -441,6 +442,24 @@ public class ConditionConfig extends ExecuteElement implements IfElse ,Cloneable
     
     
     /**
+     * 处理与解释自定义的上下文内容（仅在判定条件结果为真时才执行）
+     * 
+     * @author      ZhengWei(HY)
+     * @createDate  2026-12-25
+     * @version     v1.0
+     *
+     * @param io_Context  上下文类型的变量信息
+     * @param io_Result   编排结果
+     * @return            是否处理与解释成功
+     */
+    public Exception handleContextByTrue(Map<String ,Object> io_Context)
+    {
+        return this.handleContext(io_Context);
+    }
+    
+    
+    
+    /**
      * 允许判定。即：真判定
      * 
      * @author      ZhengWei(HY)
@@ -487,6 +506,12 @@ public class ConditionConfig extends ExecuteElement implements IfElse ,Cloneable
                     {
                         return -1;
                     }
+                    
+                    Exception v_ContextEr = v_Item.handleContextByTrue(i_Context);
+                    if ( v_ContextEr != null )
+                    {
+                        throw v_ContextEr;
+                    }
                 }
             }
             
@@ -506,6 +531,11 @@ public class ConditionConfig extends ExecuteElement implements IfElse ,Cloneable
                     int v_ChildRet = v_Item.allow(i_Context);
                     if ( v_ChildRet >= 1 )
                     {
+                        Exception v_ContextEr = v_Item.handleContextByTrue(i_Context);
+                        if ( v_ContextEr != null )
+                        {
+                            throw v_ContextEr;
+                        }
                         return 1;
                     }
                 }
@@ -529,6 +559,11 @@ public class ConditionConfig extends ExecuteElement implements IfElse ,Cloneable
                     int v_ChildRet = v_Item.allow(i_Context);
                     if ( v_ChildRet >= 1 )
                     {
+                        Exception v_ContextEr = v_Item.handleContextByTrue(i_Context);
+                        if ( v_ContextEr != null )
+                        {
+                            throw v_ContextEr;
+                        }
                         return v_IndexNo;
                     }
                 }

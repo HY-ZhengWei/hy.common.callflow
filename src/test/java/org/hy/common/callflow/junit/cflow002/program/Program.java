@@ -3,6 +3,8 @@ package org.hy.common.callflow.junit.cflow002.program;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.hy.common.Help;
+
 
 
 
@@ -38,16 +40,18 @@ public class Program
     
     
     
-    public void method_True()
+    public void method_True(Map<String ,Object> i_Context)
     {
         System.out.println("call method_True.");
+        Help.print(i_Context);
     }
     
     
     
-    public void method_False()
+    public void method_False(Map<String ,Object> i_Context)
     {
         System.out.println("call method_False.");
+        Help.print(i_Context);
     }
 
     
